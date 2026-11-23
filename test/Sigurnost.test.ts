@@ -5,8 +5,19 @@ const { ethers } = await network.connect();
 
 // Sigurnosni testovi napisani iz perspektive napadaca (Vjezba 5).
 describe("Sigurnost", () => {
+
+  // Ugovor kampanja jos ne postoji: kampanju glumi adresa pravog ugovora (setCampaignContract
+  // trazi ugovor) s kojom test salje transakcije preko impersonacije.
+  async function glumiKampanju() {
+    const dummy = await ethers.deployContract("RenoFundToken");
+    const adresa = await dummy.getAddress();
+    await ethers.provider.send("hardhat_setBalance", [adresa, "0x56BC75E2D63100000"]);
+    await ethers.provider.send("hardhat_impersonateAccount", [adresa]);
+    return ethers.getSigner(adresa);
+  }
   async function deploy() {
-    const [owner, napadac, a, campaign] = await ethers.getSigners();
+    const [owner, napadac, a] = await ethers.getSigners();
+    const campaign = await glumiKampanju();
     const token = await ethers.deployContract("RenoFundToken");
     return { token, owner, napadac, a, campaign };
   }

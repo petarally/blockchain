@@ -90,13 +90,15 @@
 ## T4 — Hardhat, testovi i lokalna mreža (16.11.2026.)
 
 ### Vježba 4: testovi
+
 - Prompt: nisam koristio novi prompt; testovi tokena (test/RenoFundToken.ts, TypeScript, ESM, `network.connect()`) već postoje, pa sam ih provjerio i povezao sa SPEC.md.
 - Testova: 30, prolazi: 30
 - Greška AI-ja koju sam uočio: (dopuni sam) — nisam našao novu grešku u ovom koraku.
 - Mutacijska provjera: zakomentirao sam require "Iznos prelazi 10000 REN po izdavanju" u mint, pao je test "K3: iznad 10000 po izdavanju" (29 prolazi, 1 pada). Nakon vraćanja requirea opet prolazi svih 30.
 - Sljedivost: stupac Test dodan u SPEC.md; K12–K36, K40–K48 i K51 nemaju test jer ugovor kampanja još ne postoji.
 
-### Vježba 4: objava na lokalnoj mreži
+### Vježba 4: objava na lokalnoj mreži (16.11.2026.)
+
 - Adresa ugovora: 0x5fbdb2315678afecb367f032d93f642f64180aa3
 - Hash transakcije: 0x1aa0c73f67d70f384db3cc2df758904b77dbb744806cefa61bec3bd834194a30
 - Blok: #1 (0xd53d86f0bbd46d7a7f3fdf64af7d074dd336efa07356307830b565ace60a9e4a)
@@ -105,10 +107,11 @@
 - Zašto je druga transakcija potrošila puno manje gasa od objave? Nisam izvršio drugu transakciju jer token nema administratore (deploy.ts samo objavljuje ugovor); općenito, objava pohranjuje cijeli bytecode ugovora, a poziv funkcije samo mijenja nekoliko vrijednosti stanja.
 - Što bi se dogodilo s ugovorom da ugasim npx hardhat node? Lokalni lanac postoji samo u memoriji čvora, pa ugovor i njegovo stanje nestaju i treba ga ponovno objaviti.
 
-## T5 — Pregled koda i sigurnost (datum upisi sam)
+## T5 — Pregled koda i sigurnost (23.11.2026.)
 
-- Nalazi AI pregledavaca: 9 nalaza (nijedan visok); svi odbijeni s razlogom, vidi docs/SIGURNOST.md. Najjaci je N1 (setCampaignContract prima i obican racun) i odbijen je jer vlasnik ionako ima povjerenje i popravak ne zatvara napad, a lomi testove iz Vjezbe 4.
+- Nalazi AI pregledavaca: 9 nalaza (nijedan visok), vidi docs/SIGURNOST.md. Prihvacen je N1 (setCampaignContract prima i obican racun), ostalih 8 odbijeno s razlogom.
 - Usporedba: ruchno sam uocio samo napomenu uz setCampaignContract; AI ju je pretvorio u konkretan niz poziva. AI nije citao testove pa je N7 ("nema testova") bio netocan.
-- Sigurnosni testovi: S1-S5 u test/Sigurnost.test.ts, svi prolaze (ukupno 35 testova). Test koji pada prije popravka ne postoji jer nisam prihvatio nijedan nalaz koji trazi izmjenu ugovora; testovi potvrduju da se zastita drzi.
+- Sigurnosni testovi: S1-S6 u test/Sigurnost.test.ts. S6 je napadacki test za N1; prije popravka je pao ("Expected transaction to be reverted with reason 'Adresa nije ugovor', but it didn't revert", 35 prolazi, 1 pada), nakon popravka prolazi svih 36 testova. Commitovi: "E5: test S6 (pada)", pa "E5: popravak S6".
+- Popravak: u setCampaignContract dodan require(addr.code.length > 0, "Adresa nije ugovor"), na kraju funkcije da K37 zadrzi svoju poruku. Pali su 9 starih testova (Vjezba 4 i S3) jer su kampanju glumili obicni racuni. Odluka: test je bio kriv, a popravak nije preširok, pa kampanju sada glumi adresa pravog ugovora preko hardhat_impersonateAccount. Preostali rizik: vlasnik moze postaviti zlonamjeran ugovor.
 - Citanje memorije (scripts/tajne.ts, nakon mint 7, setCampaignContract i reserve 3): slot 2 = 0x7 (totalSupply), slot 3 = 0x52454e4f...08 ("RENO"), slot 4 = 0x52454e...06 ("REN"), slot 5 = adresa vlasnika (Ownable, iako je private), slot 6 = adresa ugovora kampanja, slot 7 = 0x3 (rezervirani tokeni). Slotovi 0 i 1 su prazni jer mappingi cuvaju vrijednosti na izracunatim adresama.
 - Zasto ne spremam lozinku, kod za popust ili osobni podatak: svaki cvor ima kopiju memorije pa svatko moze procitati vrijednost cak i kad je varijabla private, a ugovor se poslije objave ne moze obrisati.

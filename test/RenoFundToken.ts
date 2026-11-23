@@ -4,8 +4,19 @@ import { network } from "hardhat";
 const { ethers } = await network.connect();
 
 describe("RenoFundToken", () => {
+
+  // Ugovor kampanja jos ne postoji: kampanju glumi adresa pravog ugovora (setCampaignContract
+  // trazi ugovor) s kojom test salje transakcije preko impersonacije.
+  async function glumiKampanju() {
+    const dummy = await ethers.deployContract("RenoFundToken");
+    const adresa = await dummy.getAddress();
+    await ethers.provider.send("hardhat_setBalance", [adresa, "0x56BC75E2D63100000"]);
+    await ethers.provider.send("hardhat_impersonateAccount", [adresa]);
+    return ethers.getSigner(adresa);
+  }
   async function deploy() {
-    const [owner, a, b, c, campaign] = await ethers.getSigners();
+    const [owner, a, b, c] = await ethers.getSigners();
+    const campaign = await glumiKampanju();
     const token = await ethers.deployContract("RenoFundToken");
     return { token, owner, a, b, c, campaign };
   }

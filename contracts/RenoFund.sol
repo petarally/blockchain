@@ -48,6 +48,7 @@ contract RenoFundToken is ERC20, Ownable, IRenoFundToken {
         require(msg.sender == owner(), "Samo vlasnik smije pozvati");
         require(addr != address(0), "Adresa nije valjana");
         require(_campaignContract == address(0), "Ugovor kampanja je vec postavljen");
+        require(addr.code.length > 0, "Adresa nije ugovor");
         _campaignContract = addr;
         emit CampaignContractSet(addr);
     }
