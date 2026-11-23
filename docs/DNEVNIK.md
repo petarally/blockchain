@@ -86,3 +86,21 @@
 - Nalazi: nema odstupanja između očekivanog i dobivenog za 17 provjerenih kriterija, pa nije bilo što ispravljati ni u kodu ni u SPEC.md. Kriteriji kampanje ostaju neprovjereni dok se ne napiše ugovor kampanja.
 - Što sam dodao u AGENTS.md: ništa
 - Commit: 2.11.2026.
+
+## T4 — Hardhat, testovi i lokalna mreža (16.11.2026.)
+
+### Vježba 4: testovi
+- Prompt: nisam koristio novi prompt; testovi tokena (test/RenoFundToken.ts, TypeScript, ESM, `network.connect()`) već postoje, pa sam ih provjerio i povezao sa SPEC.md.
+- Testova: 30, prolazi: 30
+- Greška AI-ja koju sam uočio: (dopuni sam) — nisam našao novu grešku u ovom koraku.
+- Mutacijska provjera: zakomentirao sam require "Iznos prelazi 10000 REN po izdavanju" u mint, pao je test "K3: iznad 10000 po izdavanju" (29 prolazi, 1 pada). Nakon vraćanja requirea opet prolazi svih 30.
+- Sljedivost: stupac Test dodan u SPEC.md; K12–K36, K40–K48 i K51 nemaju test jer ugovor kampanja još ne postoji.
+
+### Vježba 4: objava na lokalnoj mreži
+- Adresa ugovora: 0x5fbdb2315678afecb367f032d93f642f64180aa3
+- Hash transakcije: 0x1aa0c73f67d70f384db3cc2df758904b77dbb744806cefa61bec3bd834194a30
+- Blok: #1 (0xd53d86f0bbd46d7a7f3fdf64af7d074dd336efa07356307830b565ace60a9e4a)
+- Gas: 1050913 of 1050913
+- Zašto objava troši gas, a čitanje salda ne? Objava i svaka promjena stanja moraju se izvršiti i zapisati na svim čvorovima pa se plaćaju, a view čita lokalnu kopiju stanja bez transakcije.
+- Zašto je druga transakcija potrošila puno manje gasa od objave? Nisam izvršio drugu transakciju jer token nema administratore (deploy.ts samo objavljuje ugovor); općenito, objava pohranjuje cijeli bytecode ugovora, a poziv funkcije samo mijenja nekoliko vrijednosti stanja.
+- Što bi se dogodilo s ugovorom da ugasim npx hardhat node? Lokalni lanac postoji samo u memoriji čvora, pa ugovor i njegovo stanje nestaju i treba ga ponovno objaviti.

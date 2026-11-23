@@ -372,3 +372,26 @@ Tada: emitira se događaj uplate s ID-om kampanje, adresom A i iznosom 0,05 ETH.
 ## Sljedivost
 
 (popunjava se u Dijelu 4)
+
+Tablica sljedivosti (kriteriji tokena; test/RenoFundToken.ts):
+
+| Kriterij | Test |
+|---|---|
+| K1 | K1: vlasnik izdaje 10000 REN |
+| K2 | K2: nevlasnik ne smije izdavati |
+| K3 | K3: iznad 10000 po izdavanju |
+| K4 | K4: iznad ukupne granice |
+| K5 | K5: iznos nula |
+| K6 | K6: uspjeh |
+| K7 | K7: nedovoljno stanja |
+| K8 | K8: transferFrom bez dovoljnog odobrenja |
+| K9 | K9: spaljuje vlastite tokene |
+| K10 | K10: vise nego sto imatelj ima |
+| K11 | K11: prijenos na nultu adresu pada |
+| K37 | K37: postavlja jednom, drugi put pada |
+| K38 | K38: spaljivanje oslobada mjesto do granice |
+| K39 | K39: izdavanje ne smije uci u rezervirane tokene |
+| K49 | K49: odricanje nije dopusteno |
+| K50 | K50: nulta adresa |
+| K12–K36, K40–K48, K51 | Nema testa: ugovor kampanja jos ne postoji (u contracts/ je samo token) |
+
