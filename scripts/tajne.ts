@@ -13,4 +13,8 @@ for (let slot = 0; slot < 8; slot++) {
   const vrijednost = await ethers.provider.getStorage(adresa, slot);
   console.log(`slot ${slot}: ${vrijednost}`);
 }
-console.log("vlasnik:", vlasnik.address, "campaign:", campaign.address);
+console.log(
+  ethers.toUtf8String(
+    "0x52454e4f00000000000000000000000000000000000000000000000000000008",
+  ),
+);
