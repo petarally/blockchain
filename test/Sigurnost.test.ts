@@ -58,4 +58,13 @@ describe("Sigurnost", () => {
     await expect(token.connect(owner).renounceOwnership()).to.be.revertedWith("Odricanje nije dopusteno");
     expect(await token.owner()).to.equal(owner.address);
   });
+
+  it("S6: vlasnik ne moze postaviti obican racun kao ugovor kampanja", async () => {
+    // Napad: vlasnik postavi vlastiti racun kao "ugovor kampanja", pozove release da
+    // ponisti rezervacije uplatitelja i izda tokene mint-om bez limita od 10 000.
+    const { token, owner } = await deploy();
+    await expect(token.connect(owner).setCampaignContract(owner.address)).to.be.revertedWith("Adresa nije ugovor");
+    expect(await token.campaignContract()).to.equal(ethers.ZeroAddress);
+    await expect(token.connect(owner).release(0)).to.be.revertedWith("Ugovor kampanja nije ovlasten");
+  });
 });
