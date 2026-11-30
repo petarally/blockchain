@@ -115,3 +115,28 @@
 - Popravak: u setCampaignContract dodan require(addr.code.length > 0, "Adresa nije ugovor"), na kraju funkcije da K37 zadrzi svoju poruku. Pali su 9 starih testova (Vjezba 4 i S3) jer su kampanju glumili obicni racuni. Odluka: test je bio kriv, a popravak nije preširok, pa kampanju sada glumi adresa pravog ugovora preko hardhat_impersonateAccount. Preostali rizik: vlasnik moze postaviti zlonamjeran ugovor.
 - Citanje memorije (scripts/tajne.ts, nakon mint 7, setCampaignContract i reserve 3): slot 2 = 0x7 (totalSupply), slot 3 = 0x52454e4f...08 ("RENO"), slot 4 = 0x52454e...06 ("REN"), slot 5 = adresa vlasnika (Ownable, iako je private), slot 6 = adresa ugovora kampanja, slot 7 = 0x3 (rezervirani tokeni). Slotovi 0 i 1 su prazni jer mappingi cuvaju vrijednosti na izracunatim adresama.
 - Zasto ne spremam lozinku, kod za popust ili osobni podatak: svaki cvor ima kopiju memorije pa svatko moze procitati vrijednost cak i kad je varijabla private, a ugovor se poslije objave ne moze obrisati.
+
+## T6 — Objava na Sepolia mreži (30.11.2026.)
+
+- Cilj termina: Objaviti ugovor RenoFundToken na Sepolia mreži bez zapisivanja privatnog ključa u repozitorij
+- Keystore: spremljeni SEPOLIA_PRIVATE_KEY i SEPOLIA_RPC_URL (`npx hardhat keystore set`), provjereno s `npx hardhat keystore list`. Ključ sam prvo upisao bez 0x pa sam ga prepisao s `--force`.
+- Konfiguracija: u hardhat.config.ts dodana mreža sepolia preko configVariable, pa ključa i RPC adrese nema u datoteci. Kod koji sam zalijepio imao je krivi import (toolboxmocha umjesto toolbox-mocha, "Cannot find module") i mijenjao je solidity postavke; zadržani su 0.8.28 i optimizer. Nakon izmjene prolazi svih 36 testova.
+- Skripta za objavu: zalijepljeni kod bio je za ugovor BodoviUdruge (postaviAdministratora), pa je prilagođen za RenoFundToken, a druga transakcija zamijenjena je s mint 100 REN.
+- Mreža i račun: sepolia, 0x2DD3D23Ae9c7421dF22930bb63bb0FbC30e09A8f, saldo prije objave 0.01 ETH
+- Adresa ugovora: 0x6c4eFEA95126ECB25C9A6C8b2377a4ec63AF12A3
+- Etherscan: https://sepolia.etherscan.io/address/0x6c4eFEA95126ECB25C9A6C8b2377a4ec63AF12A3
+- Hash transakcije objave: 0x8a5e656b401a30502c897ebfba6a3da32eb12cb72e91980f7bb14b86371fef9b (uspjela, blok 12242565, gas 7248763)
+- Neuspjeli mint: 0xa0e4ea033c6567954120d67e3c1b28d3df3d2eb599930b6865c555b938830879 (blok 12242566, potrošen cijeli limit od 19516 gasa; kasnija procjena za isti poziv bila je 248502)
+- Greška AI-ja koju sam uočio: skripta je slala mint odmah nakon jedne potvrde objave, a lokalna proba to nije pokazala. Vjerojatan uzrok: čvor javnog RPC-a koji je procjenjivao gas još nije vidio ugovor.
+- Popravak: scripts/dodijeli.ts (prvo nazvan mint.ts) izdaje tokene na već objavljenom ugovoru (bez nove objave); deploy.ts na Sepoliji sada čeka 3 potvrde. Prva verzija popravka čekala je 3 potvrde i lokalno, gdje je skripta zapela, pa lokalno čeka jednu.
+- Prva dodjela (100 REN, skripta još nazvana mint.ts): 0xa5712e60648717bb03a262ae306b80ccf38239f9641718bfe361c6eb3fcbb694 (blok 12242587)
+- Dodjela skriptom dodijeli.ts (10 REN): 0x80af48ef1b35b1250403d929e3035e8055f6549a37a06b02dc8e1d937dfe0e34 (blok 12242606). Ukupna količina nakon obje dodjele: 110 REN, provjereno preko RPC-a.
+
+### Lokalni čvor (`npx hardhat node`): popis transakcija
+
+Čvor je pokrenut 30.11.2026., a na njemu `scripts/deploy.ts` (`--network localhost`). Podaci su pročitani iz čvora preko RPC-a (http://127.0.0.1:8545). Pošiljatelj obiju transakcija je testni račun 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266.
+
+| Blok | Transakcija         | Hash                                                               | Prima                                                       | Gas (potrošeno / limit) | Status   |
+| ---- | ------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------- | ----------------------- | -------- |
+| #1   | Objava RenoFundToken | 0x243fce15e9cb89acae39ac415247cc205343c6b42188dcae644aeb83a6bfc806 | novi ugovor: 0x5fbdb2315678afecb367f032d93f642f64180aa3     | 1067727 / 1067727       | uspješna |
+| #2   | mint 100 REN        | 0xa84135e953ea86f5bfdba19de2cddc23f990fe6913f324b3356b9731bb229876 | ugovor 0x5fbdb2315678afecb367f032d93f642f64180aa3           | 75347 / 75347           | uspješna |
