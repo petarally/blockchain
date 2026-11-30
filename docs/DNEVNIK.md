@@ -140,3 +140,33 @@
 | ---- | ------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------- | ----------------------- | -------- |
 | #1   | Objava RenoFundToken | 0x243fce15e9cb89acae39ac415247cc205343c6b42188dcae644aeb83a6bfc806 | novi ugovor: 0x5fbdb2315678afecb367f032d93f642f64180aa3     | 1067727 / 1067727       | uspješna |
 | #2   | mint 100 REN        | 0xa84135e953ea86f5bfdba19de2cddc23f990fe6913f324b3356b9731bb229876 | ugovor 0x5fbdb2315678afecb367f032d93f642f64180aa3           | 75347 / 75347           | uspješna |
+
+### Transakcija objave na Sepoliji
+
+Podaci za https://sepolia.etherscan.io/tx/0x8a5e656b401a30502c897ebfba6a3da32eb12cb72e91980f7bb14b86371fef9b, pročitani preko RPC-a i uspoređeni sa stranicom na Etherscanu.
+
+| Polje           | Vrijednost                                                                                |
+| --------------- | ----------------------------------------------------------------------------------------- |
+| Status          | uspjela                                                                                   |
+| Block           | 12242565 (66 potvrda pri provjeri na Etherscanu; broj raste)                                  |
+| From            | 0x2DD3D23Ae9c7421dF22930bb63bb0FbC30e09A8f                                                |
+| To              | Contract Creation: 0x6c4eFEA95126ECB25C9A6C8b2377a4ec63AF12A3                             |
+| Value           | 0 ETH                                                                                     |
+| Gas Used        | 7248763                                                                                   |
+| Gas Price       | 10 wei (0.00000001 Gwei)                                                                  |
+| Transaction Fee | 72487630 wei (0.00000000007248763 ETH)                                                    |
+
+Usporedba gasa: lokalno 1067727, na Sepoliji 7248763 (oko 6,8 puta više), iako je ulaz transakcije identičan (u Vježbi 4 bilo je 1050913, prije popravka S6). Očekivanje da će broj biti gotovo isti nije se potvrdilo. Vjerojatan razlog: Sepolia je prema javnim izvorima 6.10.2026. aktivirala nadogradnju Glamsterdam, koja (EIP-8037) poskupljuje stvaranje novog stanja, uključujući spremanje koda ugovora. Dakle gas ovisi i o pravilima mreže, ne samo o kodu.
+
+### Logs i Contract
+
+- Dodjela 10 REN (0x80af48ef1b35b1250403d929e3035e8055f6549a37a06b02dc8e1d937dfe0e34) ima jedan događaj, Transfer: from 0x0000000000000000000000000000000000000000 (stvaranje novih tokena), to 0x2DD3D23Ae9c7421dF22930bb63bb0FbC30e09A8f, value 10.
+- Drugog događaja s razlogom dodjele nema: upute su pisane za BodoviUdruge, a RenoFundToken u mint šalje samo ERC-20 Transfer i ne prima razlog.
+- Kartica Contract na Etherscanu: status Unverified, prikazan je samo bytecode uz poziv "Verify and Publish".
+
+## Vježba 6: objava na Sepoliji
+
+- Transakcija objave: [0x8a5e656b401a30502c897ebfba6a3da32eb12cb72e91980f7bb14b86371fef9b](https://sepolia.etherscan.io/tx/0x8a5e656b401a30502c897ebfba6a3da32eb12cb72e91980f7bb14b86371fef9b), blok 12242565, gas 7248763, naknada 0.00000000007248763 ETH
+- Gas lokalno (Vježba 4): 1050913. Gas na Sepoliji: 7248763. Zašto su isti ili različiti: različiti su. Kod se nakon Vježbe 4 promijenio (popravak S6), ali to je mala razlika: isti današnji kod lokalno troši 1067727, a ulaz transakcije identičan je onom na Sepoliji. Vjerojatan razlog je nadogradnja Glamsterdam na Sepoliji (EIP-8037), koja poskupljuje spremanje koda i stvaranje novog stanja, dok lokalni čvor to ne naplaćuje jednako.
+- Događaji u transakciji dodjele: jedan, Transfer od nulte adrese prema 0x2DD3D23Ae9c7421dF22930bb63bb0FbC30e09A8f, 10 REN. RenoFundToken nema vlastiti događaj s razlogom dodjele.
+- Greška ili prijedlog AI-ja koji sam odbio: AI-jeva skripta za objavu slala je mint odmah nakon jedne potvrde pa je transakcija na Sepoliji pala (premali limit gasa, 19516). AI je predložio i zasebnu skriptu dodijeli.ts uz brisanje mint.ts; umjesto toga tražio sam da se mint.ts preimenuje i dopuni.
