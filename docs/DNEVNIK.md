@@ -38,6 +38,15 @@
 - Što je AI napravio drugačije nego što sam očekivao: prvo spajanje preko window.ethereum nije radilo jer imam instalirano više novčanika; trebalo je prijeći na EIP-6963. Log bilježi samo transakcije poslane nakon njegovog dodavanja, pa starije nisu vidljive
 - Što sam dodao u AGENTS.md: ništa
 - Provjera: vite build prolazi; u browseru se wallet spojio nakon prelaska na EIP-6963
+- Dokaz poslanih transakcija (dopunjeno 30.11.2026.): iz aplikacije sam 26.10.2026. s računa 0xE570863488CC8E33532D5D5d61Abf12aaD8A19B0 na Sepoliji poslao četiri transakcije. Podaci su provjereni na Blockscoutu, sve su uspješne.
+
+| Vrijeme (HR) | Blok     | Primatelj                                  | Iznos      | Transakcija (Etherscan)                                                                                                                                         |
+| ------------ | -------- | ------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 10:11        | 11997000 | 0xB2E15E94817aE53f4aF855402B65D41F5DDD23F3 | 0.0001 ETH | [0xa8f1ac44271d393b0b57d0d2730c8ecff2b541c3f47032e77b77afa2e28270de](https://sepolia.etherscan.io/tx/0xa8f1ac44271d393b0b57d0d2730c8ecff2b541c3f47032e77b77afa2e28270de) |
+| 10:12        | 11997005 | 0x48D43A315EfCc7BE3566bD952A3c4C0cf1056fC0 | 0.0001 ETH | [0x8580ffe22a050e5a9fad654ee2620cd00aafa04b6962e315d07f12a830e092d2](https://sepolia.etherscan.io/tx/0x8580ffe22a050e5a9fad654ee2620cd00aafa04b6962e315d07f12a830e092d2) |
+| 10:15        | 11997023 | 0x9F667400fD1666E0c5Aa56C3b876300074289A16 | 0.0001 ETH | [0x3757ec67583ca7da20eac55d5982ebc807d4caede25c8b520e5f3e3cd0c8b8bd](https://sepolia.etherscan.io/tx/0x3757ec67583ca7da20eac55d5982ebc807d4caede25c8b520e5f3e3cd0c8b8bd) |
+| 10:32        | 11997106 | 0xB2E15E94817aE53f4aF855402B65D41F5DDD23F3 | 0.0001 ETH | [0xa9e8b5d8b58945df58ec84d7716d92a7b76dd8805bea728e9795657e3bdb5389](https://sepolia.etherscan.io/tx/0xa9e8b5d8b58945df58ec84d7716d92a7b76dd8805bea728e9795657e3bdb5389) |
+
 - Commit: 26.10.2026.
 
 ## T3 — Specifikacija i recenzija specifikacije (2.11.2026.)
