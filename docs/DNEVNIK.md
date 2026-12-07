@@ -226,3 +226,17 @@ JSON datoteka ostala je nepromijenjena.
 - AI-jeva skripta nije pokušala ponovno objaviti ugovor (nema `deployContract`).
 - Umjesto traženog `network.connect()` koristi se `network.create()`, jer je `connect` u Hardhatu 3.21.2 zastario.
 - Prvo pokretanje na Sepoliji prekinulo se porukom da nema potvrde transakcije objave, jer je dotadašnji RPC čvor nije vratio. S čvorom `https://ethereum-sepolia-rpc.publicnode.com` izvoz je uspio.
+
+### Sučelje: provjera AI-jeva koda (7.12.2026.)
+
+| Provjera | Rezultat |
+|---|---|
+| `import { BrowserProvider, Contract } from 'ethers'`, bez `Web3Provider` | vrijedi |
+| Provider i ugovor nisu u `ref`, `reactive` ni storeu | vrijedi |
+| `chainId` se provjerava prije čitanja | vrijedi |
+| Ugovor za čitanje napravljen je s providerom, ne sa signerom | vrijedi |
+| Adresa i ABI dolaze iz JSON-a (`frontend/src/ugovori/RenoFundToken.json`), nisu prepisani u kod | vrijedi |
+
+Po popisu nije bilo popravaka.
+
+Greška koja nije na popisu: pri prvom pokretanju u pregledniku pojavilo se `getActivePinia() was called but there was no active Pinia`. Nakon ponovnog pokretanja s `npm run dev -- --force` i osvježavanja stranice sve radi. Vjerojatan uzrok su stari moduli u pregledniku nakon dodavanja `ethers` (nije izravno potvrđeno); kod se nije mijenjao.

@@ -1,12 +1,17 @@
 <script setup>
 import { onMounted } from 'vue'
 import { useMockStore } from './stores/mock'
+import { useNovcanikStore } from './stores/novcanik'
 import { useWalletStore } from './stores/wallet'
 
 const store = useMockStore()
 const wallet = useWalletStore()
+const novcanik = useNovcanikStore()
 
-onMounted(() => wallet.init())
+onMounted(() => {
+  wallet.init()
+  novcanik.init()
+})
 </script>
 
 <template>
@@ -17,23 +22,36 @@ onMounted(() => wallet.init())
         <router-link to="/">Kampanje</router-link>
         <router-link to="/profile">Moj profil</router-link>
         <router-link to="/owner">Vlasnik</router-link>
-        <a v-if="!wallet.hasMetaMask" href="https://metamask.io/download/" target="_blank" rel="noopener">Instaliraj MetaMask</a>
-        <button v-else-if="!wallet.connected" :disabled="wallet.connecting" @click="wallet.connect()">
-          {{ wallet.connecting ? 'Spajanje...' : 'Spoji novčanik' }}
+        <button v-if="novcanik.imaMetaMask !== false && !novcanik.spojen" :disabled="novcanik.spajanje" @click="novcanik.spoji()">
+          {{ novcanik.spajanje ? 'Spajanje...' : 'Spoji MetaMask' }}
         </button>
-        <template v-else>
-          <button v-if="wallet.wrongNetwork" class="secondary" @click="wallet.switchToSepolia()">Prebaci na Sepolia</button>
-          <span class="badge" :class="wallet.wrongNetwork ? 'failed' : 'success'">{{ wallet.shortAddress }}</span>
-        </template>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <div class="notice" style="margin-bottom: 1rem">
-      Mockup: novčanik je stvaran (MetaMask), ali kampanje i tokeni su lažni i nisu na blockchainu.
+      Mockup: novčanik, ETH i REN saldo su stvarni (Sepolia), a kampanje i provizija su lažni.
     </div>
-    <div v-if="wallet.error" class="notice" style="margin-bottom: 1rem">{{ wallet.error }}</div>
+    <div v-if="novcanik.imaMetaMask === false" class="notice" style="margin-bottom: 1rem">
+      MetaMask nije instaliran.
+      <a href="https://metamask.io/download/" target="_blank" rel="noopener">Instaliraj MetaMask</a>
+    </div>
+    <div v-if="novcanik.krivaMreza" class="notice row" style="margin-bottom: 1rem">
+      <span>Pogrešna mreža (chainId {{ novcanik.chainId }}). Očekuje se Sepolia, chainId {{ novcanik.ocekivaniChainId }}.</span>
+      <button class="secondary" @click="novcanik.prebaciNaSepoliju()">Prebaci na Sepolia</button>
+    </div>
+    <div v-if="novcanik.greska" class="notice" style="margin-bottom: 1rem">{{ novcanik.greska }}</div>
+    <div v-if="novcanik.spojen" class="card" style="margin-bottom: 1rem">
+      <div class="muted">Adresa</div>
+      <div class="adresa">{{ novcanik.adresa }}</div>
+      <template v-if="!novcanik.krivaMreza">
+        <div class="muted">Saldo</div>
+        <div>{{ novcanik.saldo === null ? '...' : `${novcanik.saldo} REN` }}</div>
+        <div class="muted">Uloga</div>
+        <div>{{ novcanik.saldo === null ? '...' : novcanik.jeVlasnik ? 'Vlasnik' : 'Investitor' }}</div>
+      </template>
+    </div>
     <router-view />
   </main>
 
@@ -45,4 +63,5 @@ onMounted(() => wallet.init())
 .topbar .container { padding-top: .8rem; padding-bottom: .8rem; }
 .logo { font-weight: 700; font-size: 1.25rem; }
 nav { gap: 1.25rem; }
+.adresa { overflow-wrap: anywhere; }
 </style>

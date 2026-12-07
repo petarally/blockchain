@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { useWalletStore } from './wallet'
+import { useNovcanikStore } from './novcanik'
 
 const TOKENS_PER_ETH = 1000
 
@@ -57,8 +57,8 @@ export const useMockStore = defineStore('mock', {
   }),
 
   getters: {
-    // spajanje novcanika je stvarno (wallet store), ostalo je jos mock
-    connected: () => useWalletStore().connected,
+    // spajanje novcanika je stvarno (novcanik store), ostalo je jos mock
+    connected: () => useNovcanikStore().spojen,
     // provizija koju moze povuci: udio u fondu minus vec povuceno
     pendingCommission: (s) =>
       Math.max(0, (s.tokens / s.totalSupply) * s.revenuePool - s.claimed),

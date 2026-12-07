@@ -1,8 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { useNovcanikStore } from '../stores/novcanik'
 import { useWalletStore, formatWei } from '../stores/wallet'
 
 const wallet = useWalletStore()
+const novcanik = useNovcanikStore()
 
 const filters = [
   { key: 'all', label: 'Sve' },
@@ -64,7 +66,7 @@ const groups = computed(() => {
     <h3>Log transakcija</h3>
     <p class="muted">Transakcije poslane iz ove aplikacije s ovog računa.</p>
 
-    <div v-if="wallet.connected" class="row filters">
+    <div v-if="novcanik.spojen" class="row filters">
       <button
         v-for="f in filters"
         :key="f.key"
@@ -73,7 +75,7 @@ const groups = computed(() => {
       >{{ f.label }}</button>
     </div>
 
-    <p v-if="!wallet.connected" class="muted">Spoji novčanik da vidiš log.</p>
+    <p v-if="!novcanik.spojen" class="muted">Spoji novčanik da vidiš log.</p>
     <p v-else-if="!groups.length" class="muted">Nema transakcija.</p>
 
     <section v-for="g in groups" :key="g.key" class="group">
