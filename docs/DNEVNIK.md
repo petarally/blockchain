@@ -181,3 +181,48 @@ Usporedba gasa: lokalno 1067727, na Sepoliji 7248763 (oko 6,8 puta više), iako 
 - Greška ili prijedlog AI-ja koji sam odbio: AI-jeva skripta za objavu slala je mint odmah nakon jedne potvrde pa je transakcija na Sepoliji pala (premali limit gasa, 19516). AI je predložio i zasebnu skriptu dodijeli.ts uz brisanje mint.ts; umjesto toga tražio sam da se mint.ts preimenuje i dopuni.
 - Verifikacija (30.11.2026.): `npx hardhat --build-profile default verify sourcify --network sepolia 0x6c4eFEA95126ECB25C9A6C8b2377a4ec63AF12A3`. Sourcify: exact_match (kod pri objavi i na lancu). Blockscout: verificiran, RenoFundToken, solc 0.8.28, optimizer 200. [Verificirani kod](https://eth-sepolia.blockscout.com/address/0x6c4eFEA95126ECB25C9A6C8b2377a4ec63AF12A3?tab=contract). Kartica Contract na Etherscanu provjerena je prije verifikacije.
 - balanceOf(0x2DD3D23Ae9c7421dF22930bb63bb0FbC30e09A8f) = 110, a ne 10 kako pise u uputama, jer je racun prije dodjele od 10 REN dobio jos 100 REN (provjereno preko RPC-a).
+
+## Vježba 7: izvoz podataka za sučelje (7.12.2026.)
+
+Skripta `scripts/izvezi-za-sucelje.js` isprobana je u tri slučaja.
+
+### 1. Točni podaci (`--network sepolia`)
+
+```
+Zapisano u .../frontend/src/ugovori/RenoFundToken.json:
+{
+  "adresa": "0x6c4eFEA95126ECB25C9A6C8b2377a4ec63AF12A3",
+  "chainId": 11155111,
+  "blokObjave": 12242565,
+  "abi": [ ... skraćeno ... ]
+}
+```
+
+Blok objave 12242565 isti je kao na Etherscanu (vidi Vježbu 6).
+
+### 2. Pogrešna adresa (zadnja znamenka 3 promijenjena u 4, `--network sepolia`)
+
+```
+Error: Na mrezi sepolia (chainId 11155111) nema ugovora na adresi 0x6c4efea95126ecb25c9a6c8b2377a4ec63af12a4.
+```
+
+Adresa je u ovoj probi pisana malim slovima. Uz izvorna velika i mala slova skripta stane ranije s porukom `bad address checksum` (provjereno na lokalnoj mreži).
+
+### 3. Bez `--network sepolia`
+
+```
+Error: Na mrezi default (chainId 31337) nema ugovora na adresi 0x6c4eFEA95126ECB25C9A6C8b2377a4ec63AF12A3.
+```
+
+JSON datoteka ostala je nepromijenjena.
+
+### ABI
+
+- U `frontend/src/ugovori/RenoFundToken.json` nalaze se funkcija `balanceOf` i događaj `Transfer`. RenoFundToken nema vlastiti događaj za dodjelu (u uputama `BodoviDodijeljeni`): `mint` šalje `Transfer` s nulte adrese.
+- Datoteka ne sadrži privatni ključ ni druge tajne podatke.
+
+### Napomene o AI-ju i problemima
+
+- AI-jeva skripta nije pokušala ponovno objaviti ugovor (nema `deployContract`).
+- Umjesto traženog `network.connect()` koristi se `network.create()`, jer je `connect` u Hardhatu 3.21.2 zastario.
+- Prvo pokretanje na Sepoliji prekinulo se porukom da nema potvrde transakcije objave, jer je dotadašnji RPC čvor nije vratio. S čvorom `https://ethereum-sepolia-rpc.publicnode.com` izvoz je uspio.
