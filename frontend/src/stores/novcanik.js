@@ -21,6 +21,26 @@ const SEPOLIA_PARAMS = {
   blockExplorerUrls: ['https://sepolia.etherscan.io'],
 }
 
+// pamtimo odjavu da se racun ne vrati sam nakon osvjezavanja
+const KLJUC_ODJAVE = 'renofund:odjavljen'
+let odjavljen = false
+
+function zapamtiOdjavu(vrijednost) {
+  odjavljen = vrijednost
+  try {
+    if (vrijednost) localStorage.setItem(KLJUC_ODJAVE, '1')
+    else localStorage.removeItem(KLJUC_ODJAVE)
+  } catch (e) {
+    // bez localStoragea odjava vrijedi samo do osvjezavanja
+  }
+}
+
+try {
+  odjavljen = localStorage.getItem(KLJUC_ODJAVE) === '1'
+} catch (e) {
+  // localStorage nije dostupan
+}
+
 export const useNovcanikStore = defineStore('novcanik', () => {
   // samo obicni podaci, nikad ethers objekti
   const adresa = ref('')
@@ -86,6 +106,7 @@ export const useNovcanikStore = defineStore('novcanik', () => {
     if (slusa) return
     slusa = true
     ethereum.on('accountsChanged', (racuni) => {
+      if (odjavljen) return
       postaviRacun(racuni)
       osvjezi()
     })
@@ -107,7 +128,7 @@ export const useNovcanikStore = defineStore('novcanik', () => {
   // tiho vrati vec odobren racun (bez MetaMask prozora)
   async function init() {
     const ethereum = await pripremi()
-    if (!ethereum) return
+    if (!ethereum || odjavljen) return
     try {
       postaviRacun(await ethereum.request({ method: 'eth_accounts' }))
       await osvjezi()
@@ -125,13 +146,31 @@ export const useNovcanikStore = defineStore('novcanik', () => {
         greska.value = 'MetaMask nije pronađen'
         return
       }
-      postaviRacun(await ethereum.request({ method: 'eth_requestAccounts' }))
+      const racuni = await ethereum.request({ method: 'eth_requestAccounts' })
+      zapamtiOdjavu(false)
+      postaviRacun(racuni)
       await osvjezi()
     } catch (e) {
       console.error('spajanje nije uspjelo', e)
       greska.value = e?.code === 4001 ? 'Spajanje je odbijeno u MetaMasku' : 'Spajanje nije uspjelo'
     } finally {
       spajanje.value = false
+    }
+  }
+
+  async function odjavi() {
+    zapamtiOdjavu(true)
+    zadnjiZahtjev++ // citanje koje je jos u tijeku vise se ne primjenjuje
+    adresa.value = ''
+    greska.value = ''
+    ocisti()
+    try {
+      await metaMask()?.request({
+        method: 'wallet_revokePermissions',
+        params: [{ eth_accounts: {} }],
+      })
+    } catch (e) {
+      // stariji MetaMask nema ovu metodu; aplikacija je svejedno odjavljena
     }
   }
 
@@ -174,6 +213,7 @@ export const useNovcanikStore = defineStore('novcanik', () => {
     krivaMreza,
     init,
     spoji,
+    odjavi,
     osvjezi,
     prebaciNaSepoliju,
   }

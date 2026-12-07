@@ -23,6 +23,11 @@ async function kopiraj() {
   setTimeout(() => (kopirano.value = ''), 2000)
 }
 
+function odjavi() {
+  otvoren.value = false
+  novcanik.odjavi()
+}
+
 const klikVani = (e) => {
   if (!korijen.value?.contains(e.target)) otvoren.value = false
 }
@@ -72,6 +77,7 @@ onBeforeUnmount(() => {
       </dl>
       <button v-else class="small" @click="novcanik.prebaciNaSepoliju()">Prebaci na Sepolia</button>
       <a :href="`https://eth-sepolia.blockscout.com/address/${novcanik.adresa}`" target="_blank" rel="noopener">Račun na Blockscoutu &nearr;</a>
+      <button class="secondary small" @click="odjavi">Odjavi se</button>
     </div>
   </div>
 </template>

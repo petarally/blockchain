@@ -240,3 +240,11 @@ JSON datoteka ostala je nepromijenjena.
 Po popisu nije bilo popravaka.
 
 Greška koja nije na popisu: pri prvom pokretanju u pregledniku pojavilo se `getActivePinia() was called but there was no active Pinia`. Nakon ponovnog pokretanja s `npm run dev -- --force` i osvježavanja stranice sve radi. Vjerojatan uzrok su stari moduli u pregledniku nakon dodavanja `ethers` (nije izravno potvrđeno); kod se nije mijenjao.
+
+### Sučelje: scenariji (točka 12)
+
+**1. Pogrešna mreža:** radi. Nakon odabira druge mreže sučelje prikazuje poruku s očekivanim chainId-em (11155111), a nakon povratka na Sepoliju podaci se vraćaju bez osvježavanja stranice.
+
+**Uloga "administrator":** RenoFundToken nema ulogu administratora, nego samo vlasnika (vidi `docs/SPEC.md`). Sučelje zato prikazuje "Vlasnik" ako je spojena adresa jednaka `owner()`, a inače "Investitor".
+
+**Usporedba s lancem (točka 13):** `balanceOf` na Blockscoutu (Read contract) za isti račun daje isti broj kao sučelje.
