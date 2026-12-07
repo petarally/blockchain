@@ -1,8 +1,9 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { getAddress } from 'ethers'
+import { ZeroAddress, getAddress } from 'ethers'
 import {
   ADRESA_UGOVORA,
+  BLOK_OBJAVE,
   OCEKIVANI_CHAIN_ID,
   dohvatiProvider,
   metaMask,
@@ -20,6 +21,9 @@ const SEPOLIA_PARAMS = {
   rpcUrls: ['https://rpc.sepolia.org'],
   blockExplorerUrls: ['https://sepolia.etherscan.io'],
 }
+
+// najveci raspon blokova po upitu kad cvor odbije cijeli raspon
+const KORAK_BLOKOVA = 5000
 
 // pamtimo odjavu da se racun ne vrati sam nakon osvjezavanja
 const KLJUC_ODJAVE = 'renofund:odjavljen'
@@ -48,6 +52,8 @@ export const useNovcanikStore = defineStore('novcanik', () => {
   const saldo = ref(null) // REN (bigint), null dok nije ocitan
   const ethSaldo = ref(null) // wei (bigint), null dok nije ocitan
   const jeVlasnik = ref(false)
+  const dodjele = ref([]) // { clan, iznos, blok, hash, indeks }, najnovije prvo
+  const stanjeDodjela = ref('') // '', 'ucitava', 'ok' ili 'greska'
   const greska = ref('')
   const imaMetaMask = ref(null) // null = jos trazimo
   const spajanje = ref(false)
@@ -62,6 +68,46 @@ export const useNovcanikStore = defineStore('novcanik', () => {
     saldo.value = null
     ethSaldo.value = null
     jeVlasnik.value = false
+    dodjele.value = []
+    stanjeDodjela.value = ''
+  }
+
+  // dodjela (mint) je Transfer s nulte adrese; ugovor nema vlastiti dogadaj ni razlog
+  async function citajDodjele(zahtjev) {
+    stanjeDodjela.value = 'ucitava'
+    try {
+      const token = ugovorZaCitanje()
+      const filter = token.filters.Transfer(ZeroAddress)
+      let dogadaji
+      try {
+        dogadaji = await token.queryFilter(filter, BLOK_OBJAVE, 'latest')
+      } catch (e) {
+        // javni cvorovi ogranicavaju raspon, pa citamo u dijelovima
+        dogadaji = []
+        const zadnji = await dohvatiProvider().getBlockNumber()
+        for (let od = BLOK_OBJAVE; od <= zadnji; od += KORAK_BLOKOVA) {
+          if (zahtjev !== zadnjiZahtjev) return
+          const doBloka = Math.min(od + KORAK_BLOKOVA - 1, zadnji)
+          dogadaji.push(...(await token.queryFilter(filter, od, doBloka)))
+        }
+      }
+      if (zahtjev !== zadnjiZahtjev) return
+      dodjele.value = dogadaji
+        .map((d) => ({
+          clan: d.args.to,
+          iznos: d.args.value.toString(),
+          blok: d.blockNumber,
+          hash: d.transactionHash,
+          indeks: d.index,
+        }))
+        .sort((a, b) => b.blok - a.blok || b.indeks - a.indeks)
+      stanjeDodjela.value = 'ok'
+    } catch (e) {
+      if (zahtjev !== zadnjiZahtjev) return
+      console.error('citanje dodjela nije uspjelo', e)
+      dodjele.value = []
+      stanjeDodjela.value = 'greska'
+    }
   }
 
   // prvo provjeri mrezu, tek onda cita saldo i ulogu
@@ -88,6 +134,8 @@ export const useNovcanikStore = defineStore('novcanik', () => {
       saldo.value = ren
       ethSaldo.value = eth
       jeVlasnik.value = getAddress(vlasnik) === getAddress(racun)
+      // povijest ima vlastitu obradu greske, da ne obrise saldo i ulogu
+      await citajDodjele(zahtjev)
     } catch (e) {
       if (zahtjev !== zadnjiZahtjev) return
       console.error('citanje nije uspjelo', e)
@@ -204,6 +252,8 @@ export const useNovcanikStore = defineStore('novcanik', () => {
     saldo,
     ethSaldo,
     jeVlasnik,
+    dodjele,
+    stanjeDodjela,
     greska,
     imaMetaMask,
     spajanje,

@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted } from 'vue'
+import PovijestDodjela from './components/PovijestDodjela.vue'
 import WalletMenu from './components/WalletMenu.vue'
 import { useMockStore } from './stores/mock'
 import { useNovcanikStore } from './stores/novcanik'
@@ -59,6 +60,7 @@ onMounted(() => {
       Novčanik, ETH i REN saldo su stvarni (Sepolia), a kampanje i provizija su lažni.
     </p>
     <router-view />
+    <PovijestDodjela />
   </main>
 
   <footer class="podnozje">

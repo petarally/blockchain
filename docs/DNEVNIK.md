@@ -40,8 +40,8 @@
 - Provjera: vite build prolazi; u browseru se wallet spojio nakon prelaska na EIP-6963
 - Dokaz poslanih transakcija (dopunjeno 30.11.2026.): iz aplikacije sam 26.10.2026. s računa 0xE570863488CC8E33532D5D5d61Abf12aaD8A19B0 na Sepoliji poslao četiri transakcije. Podaci su provjereni na Blockscoutu, sve su uspješne.
 
-| Vrijeme (HR) | Blok     | Primatelj                                  | Iznos      | Transakcija (Etherscan)                                                                                                                                         |
-| ------------ | -------- | ------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vrijeme (HR) | Blok     | Primatelj                                  | Iznos      | Transakcija (Etherscan)                                                                                                                                                  |
+| ------------ | -------- | ------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 10:11        | 11997000 | 0xB2E15E94817aE53f4aF855402B65D41F5DDD23F3 | 0.0001 ETH | [0xa8f1ac44271d393b0b57d0d2730c8ecff2b541c3f47032e77b77afa2e28270de](https://sepolia.etherscan.io/tx/0xa8f1ac44271d393b0b57d0d2730c8ecff2b541c3f47032e77b77afa2e28270de) |
 | 10:12        | 11997005 | 0x48D43A315EfCc7BE3566bD952A3c4C0cf1056fC0 | 0.0001 ETH | [0x8580ffe22a050e5a9fad654ee2620cd00aafa04b6962e315d07f12a830e092d2](https://sepolia.etherscan.io/tx/0x8580ffe22a050e5a9fad654ee2620cd00aafa04b6962e315d07f12a830e092d2) |
 | 10:15        | 11997023 | 0x9F667400fD1666E0c5Aa56C3b876300074289A16 | 0.0001 ETH | [0x3757ec67583ca7da20eac55d5982ebc807d4caede25c8b520e5f3e3cd0c8b8bd](https://sepolia.etherscan.io/tx/0x3757ec67583ca7da20eac55d5982ebc807d4caede25c8b520e5f3e3cd0c8b8bd) |
@@ -145,25 +145,25 @@
 
 Čvor je pokrenut 30.11.2026., a na njemu `scripts/deploy.ts` (`--network localhost`). Podaci su pročitani iz čvora preko RPC-a (http://127.0.0.1:8545). Pošiljatelj obiju transakcija je testni račun 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266.
 
-| Blok | Transakcija         | Hash                                                               | Prima                                                       | Gas (potrošeno / limit) | Status   |
-| ---- | ------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------- | ----------------------- | -------- |
-| #1   | Objava RenoFundToken | 0x243fce15e9cb89acae39ac415247cc205343c6b42188dcae644aeb83a6bfc806 | novi ugovor: 0x5fbdb2315678afecb367f032d93f642f64180aa3     | 1067727 / 1067727       | uspješna |
-| #2   | mint 100 REN        | 0xa84135e953ea86f5bfdba19de2cddc23f990fe6913f324b3356b9731bb229876 | ugovor 0x5fbdb2315678afecb367f032d93f642f64180aa3           | 75347 / 75347           | uspješna |
+| Blok | Transakcija          | Hash                                                               | Prima                                                   | Gas (potrošeno / limit) | Status   |
+| ---- | -------------------- | ------------------------------------------------------------------ | ------------------------------------------------------- | ----------------------- | -------- |
+| #1   | Objava RenoFundToken | 0x243fce15e9cb89acae39ac415247cc205343c6b42188dcae644aeb83a6bfc806 | novi ugovor: 0x5fbdb2315678afecb367f032d93f642f64180aa3 | 1067727 / 1067727       | uspješna |
+| #2   | mint 100 REN         | 0xa84135e953ea86f5bfdba19de2cddc23f990fe6913f324b3356b9731bb229876 | ugovor 0x5fbdb2315678afecb367f032d93f642f64180aa3       | 75347 / 75347           | uspješna |
 
 ### Transakcija objave na Sepoliji
 
 Podaci za https://sepolia.etherscan.io/tx/0x8a5e656b401a30502c897ebfba6a3da32eb12cb72e91980f7bb14b86371fef9b, pročitani preko RPC-a i uspoređeni sa stranicom na Etherscanu.
 
-| Polje           | Vrijednost                                                                                |
-| --------------- | ----------------------------------------------------------------------------------------- |
-| Status          | uspjela                                                                                   |
-| Block           | 12242565 (66 potvrda pri provjeri na Etherscanu; broj raste)                                  |
-| From            | 0x2DD3D23Ae9c7421dF22930bb63bb0FbC30e09A8f                                                |
-| To              | Contract Creation: 0x6c4eFEA95126ECB25C9A6C8b2377a4ec63AF12A3                             |
-| Value           | 0 ETH                                                                                     |
-| Gas Used        | 7248763                                                                                   |
-| Gas Price       | 10 wei (0.00000001 Gwei)                                                                  |
-| Transaction Fee | 72487630 wei (0.00000000007248763 ETH)                                                    |
+| Polje           | Vrijednost                                                    |
+| --------------- | ------------------------------------------------------------- |
+| Status          | uspjela                                                       |
+| Block           | 12242565 (66 potvrda pri provjeri na Etherscanu; broj raste)  |
+| From            | 0x2DD3D23Ae9c7421dF22930bb63bb0FbC30e09A8f                    |
+| To              | Contract Creation: 0x6c4eFEA95126ECB25C9A6C8b2377a4ec63AF12A3 |
+| Value           | 0 ETH                                                         |
+| Gas Used        | 7248763                                                       |
+| Gas Price       | 10 wei (0.00000001 Gwei)                                      |
+| Transaction Fee | 72487630 wei (0.00000000007248763 ETH)                        |
 
 Usporedba gasa: lokalno 1067727, na Sepoliji 7248763 (oko 6,8 puta više), iako je ulaz transakcije identičan (u Vježbi 4 bilo je 1050913, prije popravka S6). Očekivanje da će broj biti gotovo isti nije se potvrdilo. Vjerojatan razlog: Sepolia je prema javnim izvorima 6.10.2026. aktivirala nadogradnju Glamsterdam, koja (EIP-8037) poskupljuje stvaranje novog stanja, uključujući spremanje koda ugovora. Dakle gas ovisi i o pravilima mreže, ne samo o kodu.
 
@@ -229,13 +229,13 @@ JSON datoteka ostala je nepromijenjena.
 
 ### Sučelje: provjera AI-jeva koda (7.12.2026.)
 
-| Provjera | Rezultat |
-|---|---|
-| `import { BrowserProvider, Contract } from 'ethers'`, bez `Web3Provider` | vrijedi |
-| Provider i ugovor nisu u `ref`, `reactive` ni storeu | vrijedi |
-| `chainId` se provjerava prije čitanja | vrijedi |
-| Ugovor za čitanje napravljen je s providerom, ne sa signerom | vrijedi |
-| Adresa i ABI dolaze iz JSON-a (`frontend/src/ugovori/RenoFundToken.json`), nisu prepisani u kod | vrijedi |
+| Provjera                                                                                        | Rezultat |
+| ----------------------------------------------------------------------------------------------- | -------- |
+| `import { BrowserProvider, Contract } from 'ethers'`, bez `Web3Provider`                        | vrijedi  |
+| Provider i ugovor nisu u `ref`, `reactive` ni storeu                                            | vrijedi  |
+| `chainId` se provjerava prije čitanja                                                           | vrijedi  |
+| Ugovor za čitanje napravljen je s providerom, ne sa signerom                                    | vrijedi  |
+| Adresa i ABI dolaze iz JSON-a (`frontend/src/ugovori/RenoFundToken.json`), nisu prepisani u kod | vrijedi  |
 
 Po popisu nije bilo popravaka.
 
@@ -248,3 +248,33 @@ Greška koja nije na popisu: pri prvom pokretanju u pregledniku pojavilo se `get
 **Uloga "administrator":** RenoFundToken nema ulogu administratora, nego samo vlasnika (vidi `docs/SPEC.md`). Sučelje zato prikazuje "Vlasnik" ako je spojena adresa jednaka `owner()`, a inače "Investitor".
 
 **Usporedba s lancem (točka 13):** `balanceOf` na Blockscoutu (Read contract) za isti račun daje isti broj kao sučelje.
+
+**2. i 3. Vlasnički i drugi račun:**
+
+| Račun                    | Uloga u sučelju | REN u sučelju | `balanceOf` na Blockscoutu | Promijenilo se bez osvježavanja |
+| ------------------------ | --------------- | ------------- | -------------------------- | ------------------------------- |
+| razvojni (0x2DD3…9A8f)   | _upisati_       | _upisati_     | _upisati_                  | –                               |
+| drugi (_upisati adresu_) | _upisati_       | _upisati_     | _upisati_                  | _upisati_                       |
+
+### Funkcije u `frontend/src/blockchain.js`
+
+- `otkrijMetaMask`: među novčanicima u pregledniku traži MetaMask (EIP-6963, a kao rezervu `window.ethereum`) i vraća ga, ili `null` ako ga nema.
+- `pronadiMetaMask`: pri prvom pozivu pokrene to traženje i zapamti nađeni MetaMask, pa ga kasnije samo vraća.
+- `metaMask`: vraća već zapamćeni MetaMask bez novog traženja.
+- `dohvatiProvider`: pri prvom pozivu napravi ethersov `BrowserProvider` nad MetaMaskom i zatim vraća isti.
+- `resetirajProvider`: zaboravlja stari provider da se nakon promjene mreže napravi novi.
+- `ugovorZaCitanje`: vraća ugovor RenoFundToken s adresom i ABI-jem iz JSON-a, spojen na provider bez signera, pa se njime može samo čitati.
+
+## Vježba 7: sučelje, novčanik i čitanje
+
+- Što je AI napisao krivo ili zastarjelo (npr. ethers v5, provider u storeu) i kako sam to našao:
+  - Ethers v5 (`Web3Provider`) i provider u storeu nisu se pojavili (provjera po popisu).
+  - `blockchain.js` u početku nije uzimao blok objave iz JSON-a. Nađeno usporedbom koda s opisom rasporeda datoteka.
+  - `App.vue` je očekivani chainId uvozio izravno iz `blockchain.js` umjesto iz storea. Nađeno istom usporedbom.
+  - Mockup je računao 1000 tokena po ETH, a `docs/SPEC.md` kaže 100 (1 REN za 0,01 ETH). Nađeno pri redizajnu sučelja.
+  - Prompt za povijest dodjela pretpostavlja vlastiti događaj s razlogom. RenoFundToken ga nema, pa se čita `Transfer` s nulte adrese, a stupca "razlog" nema.
+- Pogrešna mreža: što sučelje pokaže: poruku o pogrešnoj mreži s očekivanim chainId-em (11155111) i gumb za prebacivanje na Sepoliju; saldo i uloga se ne prikazuju. Nakon povratka na Sepoliju podaci se vraćaju bez osvježavanja.
+- Saldo u sučelju: _upisati_ Saldo na Blockscoutu: _upisati_ (brojevi su jednaki)
+- Broj dodjela u tablici: _upisati_ Na Etherscanu: _upisati_ (brojati samo `Transfer` kojima je `from` nulta adresa)
+- Zašto čitanje salda ne otvara MetaMask: `balanceOf` je `view` funkcija koju sučelje poziva preko providera (`eth_call`). Ništa se ne mijenja na lancu, ne troši se gas i ne treba potpis. MetaMask se otvara za spajanje računa i za potpisivanje.
+- Zašto se događaji čitaju od bloka objave, a ne od bloka 0: javni RPC čvorovi ograničavaju koliko se blokova smije pretražiti odjednom, a prije objave ugovor nije postojao.
