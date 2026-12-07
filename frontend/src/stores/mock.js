@@ -1,16 +1,18 @@
 import { defineStore } from 'pinia'
 import { useNovcanikStore } from './novcanik'
 
-const TOKENS_PER_ETH = 1000
+const TOKENS_PER_ETH = 100 // SPEC: 1 REN za svakih 0,01 ETH
+let toastTimer = null
 
 export const useMockStore = defineStore('mock', {
   state: () => ({
     ethBalance: 5,
-    tokens: 2500,
-    totalSupply: 40000,
+    tokens: 250,
+    totalSupply: 4000,
     revenuePool: 4, // ukupno uplaceno u fond provizije (ETH)
     claimed: 0.1, // koliko je moj racun vec povukao
     toast: '',
+    toastTip: 'success',
     nextId: 4,
     campaigns: [
       {
@@ -66,19 +68,32 @@ export const useMockStore = defineStore('mock', {
   },
 
   actions: {
-    notify(msg) {
+    notify(msg, tip = 'success') {
       this.toast = msg
-      setTimeout(() => (this.toast = ''), 2500)
+      this.toastTip = tip
+      clearTimeout(toastTimer)
+      toastTimer = setTimeout(() => (this.toast = ''), 3000)
     },
     tokensFor(eth) {
-      return Math.floor(Number(eth) * TOKENS_PER_ETH)
+      return Math.round(Number(String(eth).replace(',', '.')) * TOKENS_PER_ETH)
+    },
+    // prazan string znaci da je ulaganje moguce
+    problemUlaganja(iznos) {
+      const tekst = String(iznos).trim().replace(',', '.')
+      if (!this.connected) return 'Prvo spoji MetaMask.'
+      if (!tekst) return 'Upiši ili odaberi iznos.'
+      if (!/^\d+(\.\d{1,2})?$/.test(tekst) || !(Number(tekst) >= 0.01)) {
+        return 'Najmanje 0.01 ETH, u koracima od 0.01.'
+      }
+      if (Number(tekst) > this.ethBalance) return `Mockup stanje je ${this.ethBalance} ETH.`
+      return ''
     },
     invest(id, eth) {
       const c = this.campaignById(id)
-      eth = Number(eth)
-      if (!this.connected) return this.notify('Prvo spoji novčanik')
-      if (!(eth > 0) || eth > this.ethBalance) return this.notify('Neispravan iznos')
-      this.ethBalance -= eth
+      const problem = this.problemUlaganja(eth)
+      if (problem) return this.notify(problem, 'error')
+      eth = Number(String(eth).replace(',', '.'))
+      this.ethBalance = Math.round((this.ethBalance - eth) * 100) / 100
       c.raised = Math.round((c.raised + eth) * 1000) / 1000
       c.myInvestment += eth
       this.tokens += this.tokensFor(eth)

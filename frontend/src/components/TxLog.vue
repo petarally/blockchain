@@ -62,17 +62,12 @@ const groups = computed(() => {
 </script>
 
 <template>
-  <div class="card" style="margin-top: 1rem">
+  <div class="card dnevnik">
     <h3>Log transakcija</h3>
     <p class="muted">Transakcije poslane iz ove aplikacije s ovog računa.</p>
 
-    <div v-if="novcanik.spojen" class="row filters">
-      <button
-        v-for="f in filters"
-        :key="f.key"
-        :class="{ secondary: filter !== f.key }"
-        @click="filter = f.key"
-      >{{ f.label }}</button>
+    <div v-if="novcanik.spojen" class="segmented filters" role="group" aria-label="Filtar transakcija">
+      <button v-for="f in filters" :key="f.key" :aria-pressed="filter === f.key" @click="filter = f.key">{{ f.label }}</button>
     </div>
 
     <p v-if="!novcanik.spojen" class="muted">Spoji novčanik da vidiš log.</p>
@@ -98,7 +93,8 @@ const groups = computed(() => {
 </template>
 
 <style scoped>
-.filters { justify-content: flex-start; gap: .5rem; margin: .75rem 0; flex-wrap: wrap; }
+.dnevnik { margin-top: 1.25rem; }
+.filters { margin: .5rem 0 .75rem; }
 .group { margin-top: 1rem; }
 .group-head { justify-content: space-between; padding-bottom: .35rem; }
 </style>

@@ -106,6 +106,23 @@ export const useWalletStore = defineStore('wallet', {
       }
     },
 
+    // najveci iznos koji se moze poslati uz rezervu za gas; null ako se ne moze izracunati
+    async maksimalniIznos(to) {
+      this.sendError = ''
+      const novcanik = useNovcanikStore()
+      if (novcanik.ethSaldo === null || novcanik.krivaMreza) return null
+      try {
+        const gas = await this.estimateGasCost(novcanik.adresa, to || novcanik.adresa)
+        const max = novcanik.ethSaldo > gas ? novcanik.ethSaldo - gas : 0n
+        const iznos = formatWei(max) // odrezano na 6 decimala, dakle nikad previse
+        if (Number(iznos) > 0) return iznos
+        this.sendError = 'Nema dovoljno ETH-a ni za gas'
+      } catch (e) {
+        this.sendError = 'Ne mogu procijeniti gas'
+      }
+      return null
+    },
+
     // gas * cijena gasa u wei, s 20% rezerve jer se cijena do potvrde moze promijeniti
     async estimateGasCost(from, to) {
       let gas = 21000n
