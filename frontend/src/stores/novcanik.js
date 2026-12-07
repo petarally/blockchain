@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getAddress } from 'ethers'
 import {
+  ADRESA_UGOVORA,
   OCEKIVANI_CHAIN_ID,
   dohvatiProvider,
   metaMask,
@@ -168,6 +169,7 @@ export const useNovcanikStore = defineStore('novcanik', () => {
     imaMetaMask,
     spajanje,
     ocekivaniChainId: OCEKIVANI_CHAIN_ID,
+    adresaUgovora: ADRESA_UGOVORA,
     spojen,
     krivaMreza,
     init,

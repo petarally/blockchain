@@ -4,6 +4,7 @@ import { BrowserProvider, Contract } from 'ethers'
 import token from './ugovori/RenoFundToken.json'
 
 export const OCEKIVANI_CHAIN_ID = token.chainId
+export const ADRESA_UGOVORA = token.adresa
 export const BLOK_OBJAVE = token.blokObjave // od njega se citaju dogadaji
 
 const METAMASK_RDNS = 'io.metamask'

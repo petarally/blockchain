@@ -28,39 +28,44 @@ async function send() {
 </script>
 
 <template>
-  <h1>Moj profil</h1>
-  <div class="grid">
+  <div class="page-head">
+    <h1>Moj profil</h1>
+    <p v-if="novcanik.spojen" class="adresa">{{ novcanik.adresa }}</p>
+    <p v-else>Spoji MetaMask da vidiš svoje stanje.</p>
+  </div>
+
+  <div class="stats">
     <div class="card">
-      <div class="muted">Stanje</div>
-      <h2 v-if="!novcanik.spojen">Spoji novčanik</h2>
-      <h2 v-else-if="novcanik.ethSaldo === null">...</h2>
-      <h2 v-else>{{ formatWei(novcanik.ethSaldo) }} ETH</h2>
+      <div class="stat-label">Stanje</div>
+      <div class="stat-value">{{ novcanik.ethSaldo === null ? '–' : `${formatWei(novcanik.ethSaldo)} ETH` }}</div>
       <div v-if="novcanik.krivaMreza" class="muted">Prebaci na Sepolia da vidiš stanje.</div>
     </div>
     <div class="card">
-      <div class="muted">Tokeni</div>
-      <h2>{{ novcanik.saldo === null ? '...' : `${novcanik.saldo} REN` }}</h2>
+      <div class="stat-label">Tokeni</div>
+      <div class="stat-value">{{ novcanik.saldo === null ? '–' : `${novcanik.saldo} REN` }}</div>
     </div>
     <div class="card">
-      <div class="muted">Provizija za povući (mockup)</div>
-      <h2>{{ store.pendingCommission.toFixed(4) }} ETH</h2>
-      <button :disabled="store.pendingCommission <= 0" @click="store.claimCommission()">Povuci proviziju</button>
+      <div class="stat-label">Provizija za povući (mockup)</div>
+      <div class="stat-value">{{ store.pendingCommission.toFixed(4) }} ETH</div>
+      <button class="secondary" :disabled="store.pendingCommission <= 0" @click="store.claimCommission()">Povuci proviziju</button>
     </div>
   </div>
 
   <div class="card" style="margin-top: 1rem">
     <h3>Pošalji ETH</h3>
     <p class="muted">Šalje pravi Sepolia ETH na drugi novčanik. Potvrđuješ u MetaMasku.</p>
-    <form @submit.prevent="send">
-      <label class="muted" for="to">Adresa primatelja</label>
-      <textarea id="to" v-model="to" rows="2" placeholder="0x..." spellcheck="false" style="width: 100%"></textarea>
-      <label class="muted" for="amount">Iznos (ETH)</label>
-      <input id="amount" v-model="amount" inputmode="decimal" placeholder="0.01" style="width: 100%" />
-      <div class="row" style="margin-top: .75rem">
-        <button type="submit" :disabled="!novcanik.spojen || novcanik.krivaMreza || wallet.sending || !to || !amount">
-          {{ wallet.sending ? 'Čekam MetaMask...' : 'Pošalji' }}
-        </button>
+    <form class="form" @submit.prevent="send">
+      <div>
+        <label for="to">Adresa primatelja</label>
+        <input id="to" v-model="to" class="mono" placeholder="0x..." spellcheck="false" autocomplete="off" />
       </div>
+      <div>
+        <label for="amount">Iznos (ETH)</label>
+        <input id="amount" v-model="amount" inputmode="decimal" placeholder="0.01" />
+      </div>
+      <button type="submit" :disabled="!novcanik.spojen || novcanik.krivaMreza || wallet.sending || !to || !amount">
+          {{ wallet.sending ? 'Čekam MetaMask...' : 'Pošalji' }}
+      </button>
     </form>
     <p v-if="wallet.sendError" class="notice" style="margin-top: .75rem">{{ wallet.sendError }}</p>
     <p v-if="wallet.lastTx" style="margin-top: .75rem">
@@ -73,7 +78,7 @@ async function send() {
 
   <div class="card" style="margin-top: 1rem">
     <h3>Moji ulozi (mockup)</h3>
-    <div v-for="c in store.campaigns.filter((x) => x.myInvestment > 0)" :key="c.id" class="row line">
+    <div v-for="c in store.campaigns.filter((x) => x.myInvestment > 0)" :key="c.id" class="row list-line">
       <router-link :to="{ name: 'campaign', params: { id: c.id } }">{{ c.title }}</router-link>
       <span>{{ c.myInvestment }} ETH</span>
     </div>
@@ -82,5 +87,7 @@ async function send() {
 </template>
 
 <style scoped>
-.line { padding: .5rem 0; border-top: 1px solid var(--border); }
+.adresa { font-family: ui-monospace, Menlo, monospace; font-size: .9rem; overflow-wrap: anywhere; }
+.mono { font-family: ui-monospace, Menlo, monospace; }
+.stats button { margin-top: .75rem; }
 </style>

@@ -83,7 +83,7 @@ const groups = computed(() => {
         <strong>{{ g.label }}</strong>
         <span class="muted">Potvrđeno poslano: {{ g.total }} ETH</span>
       </div>
-      <div v-for="t in g.items" :key="t.hash" class="row line">
+      <div v-for="t in g.items" :key="t.hash" class="row list-line">
         <div>
           <div>{{ formatWei(BigInt(t.value)) }} ETH → {{ short(t.to) }}</div>
           <div class="muted">
@@ -98,8 +98,7 @@ const groups = computed(() => {
 </template>
 
 <style scoped>
-.filters { gap: .5rem; margin: .75rem 0; flex-wrap: wrap; }
+.filters { justify-content: flex-start; gap: .5rem; margin: .75rem 0; flex-wrap: wrap; }
 .group { margin-top: 1rem; }
 .group-head { justify-content: space-between; padding-bottom: .35rem; }
-.line { justify-content: space-between; padding: .5rem 0; border-top: 1px solid var(--border); }
 </style>
